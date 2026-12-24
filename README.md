@@ -4,6 +4,7 @@ En webbaserad HTML-kontroll som låter dig klistra in kod, välja en HTML-fil el
 ![GUI av HTML Checker](HTMLchecker1.png)
 ![GUI av HTML Checker](HTMLchecker2.png)
 ![GUI av HTML Checker](HTMLchecker3.png)
+![GUI av HTML Checker](HTMLchecker4.png)
 
 ## Funktioner
 - **Klistra in kod:** skriv eller klistra in HTML direkt i kodfältet.
