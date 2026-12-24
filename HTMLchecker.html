@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15364c">
+  <title>HTML-validator</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172b3a;
+      background: #f3f6f8;
+      --ink: #172b3a;
+      --muted: #536778;
+      --line: #d7e0e6;
+      --blue: #145b87;
+      --blue-dark: #104b70;
+      --teal: #54aaa5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    main {
+      width: min(100% - 40px, 900px);
+      margin: 0 auto;
+      padding: 44px 0 54px;
+    }
+
+    .intro {
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 2.7rem);
+      letter-spacing: -.035em;
+      line-height: 1.15;
+    }
+
+    .intro-copy {
+      max-width: 690px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .card,
+    .info-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: white;
+      box-shadow: 0 8px 24px rgb(23 43 58 / 6%);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 14px 18px 0;
+      border-bottom: 1px solid var(--line);
+      background: #f8fafb;
+    }
+
+    .tab {
+      min-height: 46px;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 6px 6px 0 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .tab:hover {
+      color: var(--ink);
+      background: #eef3f6;
+    }
+
+    .tab.active {
+      background: white;
+      color: var(--blue);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .tab-panel {
+      padding: 23px 24px 17px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: .95rem;
+      font-weight: 750;
+    }
+
+    textarea,
+    .url-input {
+      width: 100%;
+      border: 1px solid #aebdc7;
+      border-radius: 6px;
+      background: #fcfdfe;
+      color: var(--ink);
+      outline: none;
+    }
+
+    textarea {
+      min-height: 290px;
+      padding: 15px;
+      resize: vertical;
+      font: 14px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+      tab-size: 2;
+    }
+
+    .url-input {
+      min-height: 48px;
+      padding: 11px 13px;
+    }
+
+    textarea:focus,
+    .url-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgb(20 91 135 / 15%);
+    }
+
+    .editor-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 8px;
+      color: #657887;
+      font-size: .83rem;
+    }
+
+    .text-button {
+      padding: 3px 0;
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .text-button:hover {
+      text-decoration: underline;
+    }
+
+    .file-drop {
+      display: flex;
+      min-height: 220px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      border: 2px dashed #b7c7d1;
+      border-radius: 8px;
+      background: #f9fbfc;
+      text-align: center;
+    }
+
+    .file-drop p {
+      margin: 11px 0;
+      font-weight: 700;
+    }
+
+    .file-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border-radius: 50%;
+      background: #e4f2f1;
+      color: #247b78;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .file-name,
+    .help-text {
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .file-name {
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .help-text {
+      margin: 10px 0 0;
+    }
+
+    .options {
+      margin: 0 24px;
+      border-top: 1px solid #e7edf0;
+    }
+
+    .options details {
+      padding: 15px 0;
+    }
+
+    .options summary {
+      color: #344d5d;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 14px 0 0;
+      font-weight: 600;
+    }
+
+    .checkbox-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--blue);
+    }
+
+    .checkbox-row + .help-text {
+      margin-left: 26px;
+    }
+
+    .submit-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 11px;
+      padding: 16px 24px 22px;
+    }
+
+    .primary-button,
+    .secondary-button {
+      min-height: 45px;
+      padding: 10px 19px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      display: inline-flex;
+      min-width: 145px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--blue);
+      color: white;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: var(--blue-dark);
+    }
+
+    .primary-button:disabled {
+      opacity: .75;
+      cursor: wait;
+    }
+
+    .secondary-button {
+      border-color: #c6d2da;
+      background: white;
+      color: #344d5d;
+    }
+
+    .secondary-button:hover {
+      background: #f1f5f7;
+    }
+
+    .privacy-note {
+      margin-left: auto;
+      color: #647887;
+      font-size: .82rem;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgb(255 255 255 / 45%);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .results {
+      margin-top: 22px;
+    }
+
+    .result-summary {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 17px 19px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: white;
+    }
+
+    .result-summary h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .result-summary p {
+      margin: 3px 0 0;
+      color: #536778;
+      font-size: .9rem;
+    }
+
+    .result-symbol {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      place-items: center;
+      border-radius: 50%;
+      font-weight: 850;
+    }
+
+    .result-summary.success {
+      border-color: #a8d0b8;
+      background: #f1faf4;
+    }
+
+    .success .result-symbol {
+      background: #d9f0e1;
+      color: #176b45;
+    }
+
+    .result-summary.error {
+      border-color: #e4b4b4;
+      background: #fff5f5;
+    }
+
+    .error .result-symbol {
+      background: #f7dddd;
+      color: #9c2929;
+    }
+
+    .result-summary.warning {
+      border-color: #e6d49e;
+      background: #fffbef;
+    }
+
+    .warning .result-symbol {
+      background: #f8edc9;
+      color: #76520a;
+    }
+
+    .result-summary.info {
+      border-color: #b9d2e2;
+      background: #f3f9fc;
+    }
+
+    .info .result-symbol {
+      background: #dcecf5;
+      color: var(--blue);
+    }
+
+    .issue-list {
+      display: grid;
+      gap: 9px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .issue {
+      padding: 14px 17px;
+      border: 1px solid var(--line);
+      border-left: 4px solid #8296a3;
+      border-radius: 6px;
+      background: white;
+    }
+
+    .issue.error {
+      border-left-color: #b93d3d;
+    }
+
+    .issue.warning {
+      border-left-color: #c38b1a;
+    }
+
+    .issue.notice {
+      border-left-color: #367ca1;
+    }
+
+    .issue-topline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      font-size: .82rem;
+    }
+
+    .severity-label {
+      font-weight: 800;
+    }
+
+    .issue.error .severity-label {
+      color: #9c2929;
+    }
+
+    .issue.warning .severity-label {
+      color: #76520a;
+    }
+
+    .issue.notice .severity-label {
+      color: var(--blue);
+    }
+
+    .issue-location,
+    .issue-rule,
+    .issue-selector {
+      color: #647887;
+    }
+
+    .issue-message {
+      margin: 7px 0 0;
+      overflow-wrap: anywhere;
+    }
+
+    .issue-rule,
+    .issue-selector {
+      margin-top: 7px;
+      font-size: .82rem;
+      overflow-wrap: anywhere;
+    }
+
+    .issue code {
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #f0f4f6;
+      color: #344d5d;
+      font: .9em ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .info-card {
+      margin-top: 22px;
+      padding: 20px 23px;
+    }
+
+    .info-card h2 {
+      margin: 0 0 7px;
+      font-size: 1rem;
+    }
+
+    .info-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    footer {
+      padding: 0 20px 28px;
+      color: #667985;
+      text-align: center;
+      font-size: .83rem;
+    }
+
+    footer p {
+      margin: 0;
+    }
+
+    button:focus-visible,
+    summary:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #73b9c0;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 620px) {
+      .header-inner {
+        width: min(100% - 26px, 960px);
+        min-height: 66px;
+      }
+
+      .header-note {
+        max-width: 130px;
+        text-align: right;
+        font-size: .78rem;
+      }
+
+      main {
+        width: min(100% - 24px, 900px);
+        padding-top: 32px;
+      }
+
+      .tabs {
+        gap: 0;
+        padding: 10px 8px 0;
+      }
+
+      .tab {
+        flex: 1;
+        padding-inline: 6px;
+        font-size: .82rem;
+      }
+
+      .tab-panel {
+        padding: 19px 16px 14px;
+      }
+
+      .options {
+        margin-inline: 16px;
+      }
+
+      .submit-row {
+        padding-inline: 16px;
+      }
+
+      .primary-button,
+      .secondary-button {
+        flex: 1;
+      }
+
+      .privacy-note {
+        width: 100%;
+        margin: 2px 0 0;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+	<main>
+    <section class="intro">
+		<h1>Kontrollera HTML</h1>
+      <p class="intro-copy">Klistra in HTML, öppna en lokal fil eller ange en webbadress.</p>
+    </section>
+
+    <section class="card" aria-label="HTML-validator">
+      <div class="tabs" role="tablist" aria-label="Indatakälla">
+        <button class="tab active" id="tab-code" type="button" role="tab" aria-selected="true" aria-controls="panel-code">Direkt inmatning</button>
+        <button class="tab" id="tab-file" type="button" role="tab" aria-selected="false" aria-controls="panel-file">Lokal fil</button>
+        <button class="tab" id="tab-url" type="button" role="tab" aria-selected="false" aria-controls="panel-url">Webbadress</button>
+      </div>
+
+      <div class="tab-panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code">
+        <label for="markup">HTML-kod</label>
+        <textarea id="markup" spellcheck="false" autocomplete="off" placeholder="Klistra in HTML-koden här…"></textarea>
+        <div class="editor-footer">
+          <span id="char-count">0 tecken</span>
+          <button class="text-button" id="example-button" type="button">Ladda exempel</button>
+        </div>
+      </div>
+
+      <div class="tab-panel hidden" id="panel-file" role="tabpanel" aria-labelledby="tab-file">
+        <label for="file-input">Välj en HTML-fil</label>
+        <div class="file-drop">
+          <span class="file-icon" aria-hidden="true">↑</span>
+          <p>Välj en fil från din enhet</p>
+          <input id="file-input" type="file" accept=".html,.htm,text/html">
+          <span id="file-name" class="file-name">Ingen fil vald</span>
+        </div>
+      </div>
+
+      <div class="tab-panel hidden" id="panel-url" role="tabpanel" aria-labelledby="tab-url">
+        <label for="url-input">Webbadress</label>
+        <input id="url-input" class="url-input" type="url" placeholder="https://example.com" autocomplete="url">
+        <p class="help-text">Vissa webbplatser blockerar hämtning från webbläsaren. Om hämtningen misslyckas kan du klistra in HTML-koden under fliken Direkt inmatning.</p>
+      </div>
+
+      <div class="options">
+        <details>
+          <summary>Valideringsinställningar</summary>
+          <label class="checkbox-row">
+            <input id="strict-mode" type="checkbox">
+            <span>Använd strikt konfiguration</span>
+          </label>
+          <p class="help-text">Standardläget använder rekommenderade regler. Strikt läge använder html-validate:s standardkonfiguration.</p>
+        </details>
+      </div>
+
+      <div class="submit-row">
+        <button class="primary-button" id="validate-button" type="button">
+          <span class="button-label">Kontrollera</span>
+          <span class="spinner hidden" aria-hidden="true"></span>
+        </button>
+        <button class="secondary-button" id="clear-button" type="button">Rensa</button>
+        <span class="privacy-note">Bearbetas lokalt i webbläsaren</span>
+      </div>
+    </section>
+
+    <section id="results" class="results hidden" aria-live="polite" aria-label="Valideringsresultat"></section>
+
+    <aside class="info-card">
+      <h2>Om kontrollen</h2>
+      <p>Kontrollen drivs av html-validate och körs i webbläsaren. Den kan hitta många syntax- och regelproblem, men är inte en fullständig ersättning för alla validatorer eller standardkontroller.</p>
+    </aside>
+  </main>
+
+  <footer>
+    <p>Fristående verktyg.</p>
+  </footer>
+
+  <script type="module">
+	import { HtmlValidate, StaticConfigLoader } from "https://esm.sh/html-validate@11.29.0/browser";
+    const markupInput = document.querySelector("#markup");
+    const validateButton = document.querySelector("#validate-button");
+    const clearButton = document.querySelector("#clear-button");
+    const results = document.querySelector("#results");
+    const charCount = document.querySelector("#char-count");
+    const fileInput = document.querySelector("#file-input");
+    const fileName = document.querySelector("#file-name");
+    const urlInput = document.querySelector("#url-input");
+    const strictMode = document.querySelector("#strict-mode");
+    const spinner = document.querySelector(".spinner");
+    const buttonLabel = document.querySelector(".button-label");
+    const tabs = [
+      {
+        button: document.querySelector("#tab-code"),
+        panel: document.querySelector("#panel-code")
+      },
+      {
+        button: document.querySelector("#tab-file"),
+        panel: document.querySelector("#panel-file")
+      },
+      {
+        button: document.querySelector("#tab-url"),
+        panel: document.querySelector("#panel-url")
+      }
+    ];
+    function createValidator() {
+      const config = strictMode.checked
+        ? {
+            extends: ["html-validate:standard"],
+            elements: ["html5"]
+          }
+        : {
+            extends: ["html-validate:recommended"],
+            elements: ["html5"]
+          };
+      return new HtmlValidate(new StaticConfigLoader(config));
+    }
+    function setActiveTab(index) {
+      tabs.forEach((tab, tabIndex) => {
+        const active = tabIndex === index;
+        tab.button.classList.toggle("active", active);
+        tab.button.setAttribute("aria-selected", String(active));
+        tab.panel.classList.toggle("hidden", !active);
+      });
+    }
+    function getActiveTabIndex() {
+      return tabs.findIndex(tab => tab.button.classList.contains("active"));
+    }
+    function updateCharCount() {
+      charCount.textContent = `${markupInput.value.length.toLocaleString("sv-SE")} tecken`;
+    }
+    function setBusy(isBusy) {
+      validateButton.disabled = isBusy;
+      spinner.classList.toggle("hidden", !isBusy);
+      buttonLabel.textContent = isBusy ? "Kontrollerar…" : "Kontrollera";
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+    function showMessage(title, detail, type = "info") {
+      results.classList.remove("hidden");
+      results.innerHTML = `
+        <div class="result-summary ${type}">
+          <span class="result-symbol" aria-hidden="true">${type === "error" ? "!" : "i"}</span>
+          <div>
+            <h2>${escapeHtml(title)}</h2>
+            <p>${escapeHtml(detail)}</p>
+          </div>
+        </div>
+      `;
+    }
+    function renderReport(report) {
+      const messages = report.results.flatMap(result => result.messages);
+      const errors = messages.filter(message => message.severity === 2);
+      const warnings = messages.filter(message => message.severity === 1);
+      const notices = messages.filter(message => message.severity === 0);
+      results.classList.remove("hidden");
+      if (messages.length === 0) {
+        results.innerHTML = `
+          <div class="result-summary success">
+            <span class="result-symbol" aria-hidden="true">✓</span>
+            <div>
+              <h2>Inga problem hittades</h2>
+              <p>html-validate rapporterade inga meddelanden med den valda konfigurationen.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      const summaryType = errors.length ? "error" : warnings.length ? "warning" : "info";
+      const summaryTitle = errors.length
+        ? `${errors.length} ${errors.length === 1 ? "fel" : "fel"} hittades`
+        : warnings.length
+          ? `${warnings.length} varning${warnings.length === 1 ? "" : "ar"}`
+          : `${notices.length} meddelande${notices.length === 1 ? "" : "n"}`;
+      const summaryText = [
+        errors.length ? `${errors.length} fel` : null,
+        warnings.length ? `${warnings.length} varningar` : null,
+        notices.length ? `${notices.length} övriga meddelanden` : null
+      ].filter(Boolean).join(" · ");
+      const messageMarkup = messages.map(message => {
+        const severity = message.severity === 2
+          ? "error"
+          : message.severity === 1
+            ? "warning"
+            : "notice";
+        const severityLabel = message.severity === 2
+          ? "Fel"
+          : message.severity === 1
+            ? "Varning"
+            : "Info";
+        const location = message.line
+          ? `Rad ${message.line}${message.column ? `, kolumn ${message.column}` : ""}`
+          : "Plats ej angiven";
+        const rule = message.ruleId
+          ? `<code>${escapeHtml(message.ruleId)}</code>`
+          : "";
+        return `
+          <li class="issue ${severity}">
+            <div class="issue-topline">
+              <span class="severity-label">${severityLabel}</span>
+              <span class="issue-location">${escapeHtml(location)}</span>
+            </div>
+            <p class="issue-message">${escapeHtml(message.message)}</p>
+            ${rule ? `<div class="issue-rule">${rule}</div>` : ""}
+            ${message.selector ? `<div class="issue-selector"><code>${escapeHtml(message.selector)}</code></div>` : ""}
+          </li>
+        `;
+      }).join("");
+      results.innerHTML = `
+        <div class="result-summary ${summaryType}">
+          <span class="result-symbol" aria-hidden="true">${errors.length ? "!" : "i"}</span>
+          <div>
+            <h2>${escapeHtml(summaryTitle)}</h2>
+            <p>${escapeHtml(summaryText)}</p>
+          </div>
+        </div>
+        <ol class="issue-list">${messageMarkup}</ol>
+      `;
+    }
+    async function getMarkupForActiveTab() {
+      const activeTab = getActiveTabIndex();
+      if (activeTab === 0) {
+        return markupInput.value;
+      }
+      if (activeTab === 1) {
+        const file = fileInput.files?.[0];
+        if (!file) {
+          throw new Error("Välj en HTML-fil först.");
+        }
+        return await file.text();
+      }
+      const enteredUrl = urlInput.value.trim();
+      if (!enteredUrl) {
+        throw new Error("Ange en webbadress först.");
+      }
+      const urlWithProtocol = /^https?:\/\//i.test(enteredUrl)
+        ? enteredUrl
+        : `https://${enteredUrl}`;
+      let url;
+      try {
+        url = new URL(urlWithProtocol);
+      } catch {
+        throw new Error("Webbadressen är inte giltig.");
+      }
+      if (!["http:", "https:"].includes(url.protocol)) {
+        throw new Error("Endast HTTP- och HTTPS-adresser stöds.");
+      }
+      urlInput.value = url.href;
+      let response;
+      try {
+        response = await fetch(url.href);
+      } catch {
+        throw new Error("Kunde inte hämta sidan. Webbplatsen kan blockera förfrågningar från webbläsaren.");
+      }
+      if (!response.ok) {
+        throw new Error(`Webbplatsen svarade med statuskod ${response.status}.`);
+      }
+      return await response.text();
+    }
+    async function validate() {
+      setBusy(true);
+      try {
+        const markup = await getMarkupForActiveTab();
+        if (!markup.trim()) {
+          showMessage("Ingen HTML-kod", "Lägg till HTML-kod innan du startar kontrollen.", "warning");
+          return;
+        }
+        const validator = createValidator();
+        const report = await validator.validateString(markup, "input.html");
+        renderReport(report);
+      } catch (error) {
+        showMessage(
+          "Kontrollen kunde inte köras",
+          error.message || "Ett oväntat fel inträffade.",
+          "error"
+        );
+      } finally {
+        setBusy(false);
+      }
+    }
+    function clearAll() {
+      markupInput.value = "";
+      urlInput.value = "";
+      fileInput.value = "";
+      fileName.textContent = "Ingen fil vald";
+      results.replaceChildren();
+      results.classList.add("hidden");
+      updateCharCount();
+    }
+    tabs.forEach((tab, index) => {
+      tab.button.addEventListener("click", () => setActiveTab(index));
+    });
+    markupInput.addEventListener("input", updateCharCount);
+    validateButton.addEventListener("click", validate);
+    clearButton.addEventListener("click", clearAll);
+    fileInput.addEventListener("change", () => {
+      fileName.textContent = fileInput.files?.[0]?.name || "Ingen fil vald";
+    });
+    document.querySelector("#example-button").addEventListener("click", () => {
+      markupInput.value = `<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Exempelsida</title>
+  </head>
+  <body>
+    <main>
+      <h1>Hej världen</h1>
+      <p>Det här är ett exempel på HTML-kod.</p>
+      <img src="bild.jpg" alt="En exempelbild">
+    </main>
+  </body>
+</html>`;
+      setActiveTab(0);
+      updateCharCount();
+    });
+    markupInput.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        validate();
+      }
+      if (event.key === "Tab") {
+        event.preventDefault();
+        const start = markupInput.selectionStart;
+        const end = markupInput.selectionEnd;
+        const value = markupInput.value;
+        markupInput.value = `${value.slice(0, start)}  ${value.slice(end)}`;
+        markupInput.selectionStart = markupInput.selectionEnd = start + 2;
+        updateCharCount();
+      }
+    });
+    updateCharCount();
+  </script>
+</body>
+</html>
